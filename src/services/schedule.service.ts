@@ -182,6 +182,20 @@ export class ScheduleService {
     return schedule;
   }
 
+  // Set the emoji only if it is still `expected`, so a change made meanwhile
+  // (e.g. by an AI update) is not overwritten. Returns true if it was set.
+  async setEmojiIfUnchanged(
+    id: string,
+    expected: string | null,
+    emoji: string
+  ): Promise<boolean> {
+    const { count } = await this.prisma.schedule.updateMany({
+      where: { id, emoji: expected },
+      data: { emoji },
+    });
+    return count > 0;
+  }
+
   // Cancel a schedule
   async cancelSchedule(id: string): Promise<Schedule> {
     const schedule = await this.prisma.schedule.update({

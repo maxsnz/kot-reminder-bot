@@ -360,3 +360,17 @@ export const Response = z.object({
 });
 
 export const responseSchema = zodResponseFormat(Response, "responseSchema");
+
+// ── Emoji for a reminder created without the LLM (parser path) ────────────────
+
+export const EMOJI_PROMPT = `
+Ты подбираешь эмодзи для напоминания в Telegram-боте.
+Тебе дают текст напоминания. Верни ровно один эмодзи, который лучше всего передаёт его суть.
+Без текста, без пояснений, только эмодзи.
+`;
+
+export const EmojiResponse = z.object({
+  emoji: z.string(),
+});
+
+export const emojiResponseSchema = zodResponseFormat(EmojiResponse, "emojiResponse");

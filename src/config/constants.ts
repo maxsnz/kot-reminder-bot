@@ -19,3 +19,5 @@ export const AI_MODEL = "gpt-6-luna";
 export const AI_REASONING_EFFORT = "high";
 // OpenAI speech-to-text model for voice messages.
 export const AI_TRANSCRIPTION_MODEL = "gpt-transcribe";
+// Picking one emoji for a reminder is trivial; keep it quick.
+export const AI_EMOJI_REASONING_EFFORT = "low";

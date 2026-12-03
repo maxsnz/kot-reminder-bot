@@ -21,7 +21,8 @@ User sends Telegram message
   → text-message.handler.ts         — saves ChatMessage
   → user-text-input.processor.ts    — tries parser first, falls back to AI
     ├─ Parser succeeds → shows confirmation keyboard (confirm / ai / cancel)
-    │   → parser-confirm.handler.ts  — handles user's choice
+    │   → parser-confirm.handler.ts  — handles user's choice; on confirm creates the schedule
+    │     and enqueues "schedule-emoji" → schedule-emoji.worker.ts picks an emoji via AI, silently
     └─ Parser fails → enqueues "ai-request" job
         → ai-request.worker.ts      — calls OpenAI, gets structured JSON, enqueues "ai-result" job
         → ai-result.worker.ts       — passes result to AiResultProcessor
@@ -94,6 +95,7 @@ src/
     schedule-reminder.worker.ts   — Graphile task: fire reminder to user
     schedule-snooze.worker.ts     — Graphile task: fire snoozed reminder
     voice-transcription.worker.ts — Graphile task: transcribe voice via OpenAI speech-to-text
+    schedule-emoji.worker.ts      — Graphile task: pick an emoji for a parser-created reminder (silent)
   utils/
     getNextRunAt.ts               — calculates next run time for recurring schedules
     formatScheduleList.ts / formatScheduleDate.ts / formatScheduleConfirmation.ts / formatSnoozeList.ts

@@ -177,6 +177,21 @@ export class ParserConfirmHandler {
       );
       await this.deps.focusService.setSchedule(focus.id, schedule.id);
 
+      // The parser only sets a placeholder emoji; pick a fitting one in the
+      // background. Cosmetic, so a failure here must not affect the user.
+      try {
+        await this.deps.graphileWorkerService.addJob(
+          "schedule-emoji",
+          { scheduleId: schedule.id },
+          { maxAttempts: 3 }
+        );
+      } catch (error) {
+        logger.warn(
+          { err: error instanceof Error ? error : new Error(String(error)), scheduleId: schedule.id },
+          "Failed to queue schedule emoji job"
+        );
+      }
+
       // Send confirmation
       const confirmationMessage = formatScheduleConfirmation(schedule, user.timezone, "create");
       const sentMessage = await this.deps.messageService.sendMessage(chatId, confirmationMessage);

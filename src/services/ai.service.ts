@@ -1,8 +1,14 @@
 import OpenAI, { toFile } from "openai";
 import fetch from "node-fetch";
 import { HttpsProxyAgent } from "https-proxy-agent";
-import { SCHEDULE_PROMPT, responseSchema } from "@/bot/prompt";
-import { Response } from "@/bot/prompt";
+import {
+  SCHEDULE_PROMPT,
+  responseSchema,
+  Response,
+  EMOJI_PROMPT,
+  emojiResponseSchema,
+  EmojiResponse,
+} from "@/bot/prompt";
 import { Schedule } from "@/prisma/generated/client";
 import { SettingService } from "./setting.service";
 import { version } from "../../package.json";
@@ -10,6 +16,7 @@ import {
   AI_MODEL,
   AI_REASONING_EFFORT,
   AI_TRANSCRIPTION_MODEL,
+  AI_EMOJI_REASONING_EFFORT,
 } from "@/config/constants";
 
 export interface AIServiceDependencies {
@@ -126,6 +133,30 @@ export class AIService {
       usage: response.usage,
       model: response.model,
       fullResponse: response, // Full OpenAI API response for logging
+    };
+  }
+
+  async pickEmoji(reminderText: string) {
+    const response = await this.client.responses.create({
+      model: AI_MODEL,
+      reasoning: { effort: AI_EMOJI_REASONING_EFFORT },
+      instructions: EMOJI_PROMPT,
+      input: [{ role: "user", content: reminderText }],
+      text: {
+        format: {
+          name: emojiResponseSchema.json_schema.name,
+          schema: emojiResponseSchema.json_schema.schema!,
+          type: emojiResponseSchema.type,
+        },
+      },
+    });
+
+    const parsed = EmojiResponse.parse(JSON.parse(response.output_text));
+
+    return {
+      emoji: parsed.emoji.trim(),
+      usage: response.usage,
+      model: response.model,
     };
   }
 }
