@@ -12,3 +12,10 @@ export const LIST_COMMANDS = [
 ];
 
 export const JOB_RUNNER_INTERVAL_MS = 5000;
+
+// OpenAI model that parses reminder requests (Responses API, structured output).
+export const AI_MODEL = "gpt-6-luna";
+// "high" favours accuracy on tricky dates and recurrences; the cost per request stays a fraction of a cent.
+export const AI_REASONING_EFFORT = "high";
+// OpenAI speech-to-text model for voice messages.
+export const AI_TRANSCRIPTION_MODEL = "gpt-transcribe";

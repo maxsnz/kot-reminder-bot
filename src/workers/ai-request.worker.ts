@@ -6,6 +6,7 @@ import { GraphileWorkerService } from "@/services/graphileWorker.service";
 import { MessageService } from "@/services/message.service";
 import { logger } from "@/utils/logger";
 import { calculateCost } from "@/utils/costCalculator";
+import { AI_MODEL } from "@/config/constants";
 import { classifyAiError } from "@/utils/classifyAiError";
 
 interface AiRequestJobData {
@@ -88,7 +89,7 @@ export function createAiRequestTask(
       const outputTokens = usage?.output_tokens ?? null;
       const totalTokens = usage?.total_tokens ?? null;
 
-      const model = aiResponse.model || "gpt-5-nano";
+      const model = aiResponse.model || AI_MODEL;
       const cost = calculateCost(model, {
         inputTokens: inputTokens ?? 0,
         outputTokens: outputTokens ?? 0,

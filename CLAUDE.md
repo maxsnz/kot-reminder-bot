@@ -34,7 +34,7 @@ User sends Telegram message
 ```
 User sends voice message
   → voice-message.handler.ts        — enqueues "voice-transcription" job
-  → voice-transcription.worker.ts   — transcribes via OpenAI Whisper
+  → voice-transcription.worker.ts   — transcribes via OpenAI speech-to-text
   → user-text-input.processor.ts    — same flow as text (parser → AI fallback)
 ```
 
@@ -83,7 +83,7 @@ src/
     scheduleSnooze.service.ts
     chatMessage.service.ts        — conversation history
     focus.service.ts              — tracks current conversation context per user
-    ai.service.ts                 — OpenAI calls + Whisper transcription
+    ai.service.ts                 — OpenAI calls + speech-to-text transcription
     aiRequest.service.ts          — AiRequest CRUD (tracks cost/tokens)
     graphileWorker.service.ts     — Graphile Worker wrapper
     message.service.ts            — Telegram message sending
@@ -93,7 +93,7 @@ src/
     ai-result.worker.ts           — Graphile task: process AI result
     schedule-reminder.worker.ts   — Graphile task: fire reminder to user
     schedule-snooze.worker.ts     — Graphile task: fire snoozed reminder
-    voice-transcription.worker.ts — Graphile task: transcribe voice via Whisper
+    voice-transcription.worker.ts — Graphile task: transcribe voice via OpenAI speech-to-text
   utils/
     getNextRunAt.ts               — calculates next run time for recurring schedules
     formatScheduleList.ts / formatScheduleDate.ts / formatScheduleConfirmation.ts / formatSnoozeList.ts

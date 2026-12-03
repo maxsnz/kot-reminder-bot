@@ -6,6 +6,11 @@ import { Response } from "@/bot/prompt";
 import { Schedule } from "@/prisma/generated/client";
 import { SettingService } from "./setting.service";
 import { version } from "../../package.json";
+import {
+  AI_MODEL,
+  AI_REASONING_EFFORT,
+  AI_TRANSCRIPTION_MODEL,
+} from "@/config/constants";
 
 export interface AIServiceDependencies {
   openaiApiKey: string;
@@ -71,17 +76,22 @@ export class AIService {
 
   async transcribeAudio(buffer: Buffer, filename: string): Promise<string> {
     const file = await toFile(buffer, filename, { type: "audio/ogg" });
-    const response = await this.client.audio.transcriptions.create({
+    // gpt-transcribe takes `languages` (a list) instead of `language`; the SDK types don't declare it yet.
+    const params: OpenAI.Audio.TranscriptionCreateParamsNonStreaming & {
+      languages: string[];
+    } = {
       file,
-      model: "whisper-1",
-      language: "ru",
-    });
+      model: AI_TRANSCRIPTION_MODEL,
+      languages: ["ru"],
+    };
+    const response = await this.client.audio.transcriptions.create(params);
     return response.text;
   }
 
   async processMessage(prompt: string) {
     const response = await this.client.responses.create({
-      model: "gpt-5-nano",
+      model: AI_MODEL,
+      reasoning: { effort: AI_REASONING_EFFORT },
       prompt_cache_key: `schedule_prompt_${version}`,
       instructions: SCHEDULE_PROMPT,
       input: [
