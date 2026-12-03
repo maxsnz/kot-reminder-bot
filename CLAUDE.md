@@ -95,7 +95,7 @@ src/
     schedule-reminder.worker.ts   — Graphile task: fire reminder to user
     schedule-snooze.worker.ts     — Graphile task: fire snoozed reminder
     voice-transcription.worker.ts — Graphile task: transcribe voice via OpenAI speech-to-text
-    schedule-emoji.worker.ts      — Graphile task: pick an emoji for a parser-created reminder (silent)
+    schedule-emoji.worker.ts      — Graphile task: pick an emoji for a parser-created reminder or one without an emoji (silent); queued for all active schedules without one at startup
   utils/
     getNextRunAt.ts               — calculates next run time for recurring schedules
     formatScheduleList.ts / formatScheduleDate.ts / formatScheduleConfirmation.ts / formatSnoozeList.ts

@@ -22,8 +22,8 @@ export function isEmoji(value: string): boolean {
 }
 
 /**
- * Picks an emoji for a reminder created by the parser (which only has a
- * placeholder emoji) and stores it silently, without messaging the user.
+ * Picks an emoji for a reminder that has only a placeholder (parser-created)
+ * or none at all, and stores it silently, without messaging the user.
  */
 export function createScheduleEmojiTask(
   scheduleService: ScheduleService,

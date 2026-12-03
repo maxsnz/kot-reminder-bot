@@ -182,6 +182,16 @@ export class ScheduleService {
     return schedule;
   }
 
+  // Active schedules with no emoji (null or empty)
+  async findActiveWithoutEmoji(): Promise<Schedule[]> {
+    return this.prisma.schedule.findMany({
+      where: {
+        status: StatusKind.active,
+        OR: [{ emoji: null }, { emoji: "" }],
+      },
+    });
+  }
+
   // Set the emoji only if it is still `expected`, so a change made meanwhile
   // (e.g. by an AI update) is not overwritten. Returns true if it was set.
   async setEmojiIfUnchanged(
@@ -367,7 +377,8 @@ export class ScheduleService {
       updateData.daysOfMonth = scheduleData.daysOfMonth;
     if (scheduleData.monthsOfYear)
       updateData.monthsOfYear = scheduleData.monthsOfYear;
-    if (scheduleData.emoji !== undefined) updateData.emoji = scheduleData.emoji;
+    // Strict structured output sends every field; null/"" means "leave as is".
+    if (scheduleData.emoji) updateData.emoji = scheduleData.emoji;
 
     return this.updateSchedule(scheduleId, updateData, timezone);
   }

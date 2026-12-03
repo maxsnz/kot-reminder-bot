@@ -126,6 +126,23 @@ async function main() {
 
   await graphileWorkerService.start(taskList);
 
+  // Give active reminders that have no emoji one, in the background.
+  try {
+    const withoutEmoji = await scheduleService.findActiveWithoutEmoji();
+    for (const schedule of withoutEmoji) {
+      await graphileWorkerService.addJob(
+        "schedule-emoji",
+        { scheduleId: schedule.id },
+        { maxAttempts: 3, jobKey: `schedule-emoji:${schedule.id}` }
+      );
+    }
+    if (withoutEmoji.length > 0) {
+      logger.info({ count: withoutEmoji.length }, "Queued emoji for schedules without one");
+    }
+  } catch (err) {
+    logger.warn({ err }, "Failed to queue emoji for schedules without one");
+  }
+
   logger.info("Reminder bot started");
 
   // Liveness heartbeat: refresh a file every 15s so the container healthcheck
