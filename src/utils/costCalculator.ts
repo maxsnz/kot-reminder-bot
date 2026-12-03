@@ -12,6 +12,31 @@ interface TokenUsage {
 
 // Pricing per 1M tokens (in USD)
 const MODEL_PRICING: Record<string, { input: number; output: number }> = {
+  // GPT-6 series
+  "gpt-6-luna": {
+    input: 0.1,
+    output: 0.5,
+  },
+  "gpt-6.1-terra": {
+    input: 1.0,
+    output: 5.0,
+  },
+  "gpt-6.2-sol": {
+    input: 2.0,
+    output: 10.0,
+  },
+  "gpt-5.6-luna": {
+    input: 0.2,
+    output: 1.2,
+  },
+  "gpt-5.6-terra": {
+    input: 2.0,
+    output: 12.0,
+  },
+  "gpt-5.4-mini": {
+    input: 0.75,
+    output: 4.5,
+  },
   // GPT-5 series
   "gpt-5.2": {
     input: 1.75,
@@ -198,7 +223,9 @@ export function calculateCost(
     return null;
   }
 
-  const pricing = MODEL_PRICING[model];
+  // The API reports dated snapshots (e.g. "gpt-5-nano-2025-08-07"); price them as the base model.
+  const pricing =
+    MODEL_PRICING[model] ?? MODEL_PRICING[model.replace(/-\d{4}-\d{2}-\d{2}$/, "")];
   if (!pricing) {
     // If model pricing is not found, return null
     // Could also log a warning here
