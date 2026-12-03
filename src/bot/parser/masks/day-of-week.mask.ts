@@ -2,6 +2,7 @@ import type { Mask } from "./index";
 import type { DayOfWeek } from "../tokenizer";
 import { formatDate, addDays } from "../time-utils";
 import { ScheduleKind } from "../schedule-kind";
+import { lowerFirst } from "../text-case";
 
 const DAY_INDEX: Record<DayOfWeek, number> = {
   monday: 1,
@@ -83,9 +84,9 @@ export const dayOfWeekMask: Mask = {
       schedule: {
         kind: ScheduleKind.one_time,
         message: text.value,
-        summary: `напомнить ${text.value} ${timeSummary}`,
+        summary: `напомнить ${lowerFirst(text.value)} ${timeSummary}`,
         timeSummary,
-        actionSummary: text.value,
+        actionSummary: lowerFirst(text.value),
         emoji: "📅",
         runAtDates: [runAtDate],
         runAtTimes: [runAtTime],

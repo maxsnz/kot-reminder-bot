@@ -10,6 +10,7 @@ import {
   MONTH_DICTIONARY,
   STOP_WORDS,
 } from "./fuzzy";
+import { restoreCase } from "./text-case";
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -55,8 +56,12 @@ function parseNumberWord(word: string): number | null {
 // ── Normalize ─────────────────────────────────────────────────────────────────
 
 export function normalize(text: string): string {
+  return normalizeSpacing(text).toLowerCase();
+}
+
+/** Same as normalize() but keeps the user's letter case. */
+function normalizeSpacing(text: string): string {
   return text
-    .toLowerCase()
     .trim()
     .replace(/(?<=\s|^)[-–—]+(?=\s|$)/g, "") // дефисы и тире как разделители → убрать
     .replace(/\s+/g, " ")
@@ -327,9 +332,10 @@ export function tokenize(input: string): TokenizerResult {
     }
   }
 
-  // 4. TEXT (remainder)
+  // 4. TEXT (remainder), with the user's letter case put back
   const textToken = extractText(text);
   if (!textToken) return { ok: false, reason: "no_text" };
+  textToken.value = restoreCase(textToken.value, normalizeSpacing(input));
   tokens.push(textToken);
 
   return { ok: true, tokens };

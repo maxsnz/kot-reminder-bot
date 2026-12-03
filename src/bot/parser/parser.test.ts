@@ -501,3 +501,48 @@ describe("tryParseMessage", () => {
     });
   });
 });
+
+// ── letter case ───────────────────────────────────────────────────────────────
+
+describe("reminder text keeps the user's letter case", () => {
+  test("в 14:00 - Сделать зарядку", () => {
+    withFixedNow(() => {
+      const s = oneTime(tryParseMessage("в 14:00 - Сделать зарядку", TZ));
+      expect(s.runAtTimes[0]).toBe("14:00");
+      expect(s.message).toBe("Сделать зарядку");
+      expect(s.actionSummary).toBe("сделать зарядку");
+      expect(s.summary).toBe("напомнить сделать зарядку сегодня в 14:00");
+    });
+  });
+
+  test("Напомни завтра в 10:00 Позвонить в МТС", () => {
+    withFixedNow(() => {
+      const s = oneTime(tryParseMessage("Напомни завтра в 10:00 Позвонить в МТС", TZ));
+      expect(s.message).toBe("Позвонить в МТС");
+      expect(s.actionSummary).toBe("позвонить в МТС");
+    });
+  });
+
+  test("Через 30 минут Пицца", () => {
+    withFixedNow(() => {
+      const s = oneTime(tryParseMessage("Через 30 минут Пицца", TZ));
+      expect(s.runAtTimes[0]).toBe("10:30");
+      expect(s.message).toBe("Пицца");
+    });
+  });
+
+  test("abbreviation at the start stays uppercase in actionSummary", () => {
+    withFixedNow(() => {
+      const s = oneTime(tryParseMessage("в 14:00 МТС оплатить", TZ));
+      expect(s.message).toBe("МТС оплатить");
+      expect(s.actionSummary).toBe("МТС оплатить");
+    });
+  });
+
+  test("text word that also appears earlier takes the later occurrence", () => {
+    withFixedNow(() => {
+      const s = oneTime(tryParseMessage("в 14:00 В Офис", TZ));
+      expect(s.message).toBe("В Офис");
+    });
+  });
+});

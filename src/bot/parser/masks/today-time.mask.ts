@@ -1,6 +1,7 @@
 import type { Mask } from "./index";
 import { formatDate } from "../time-utils";
 import { ScheduleKind } from "../schedule-kind";
+import { lowerFirst } from "../text-case";
 
 export const todayTimeMask: Mask = {
   name: "today-time",
@@ -34,9 +35,9 @@ export const todayTimeMask: Mask = {
       schedule: {
         kind: ScheduleKind.one_time,
         message: text.value,
-        summary: `напомнить ${text.value} ${timeSummary}`,
+        summary: `напомнить ${lowerFirst(text.value)} ${timeSummary}`,
         timeSummary,
-        actionSummary: text.value,
+        actionSummary: lowerFirst(text.value),
         emoji: "📌",
         runAtDates: [runAtDate],
         runAtTimes: [runAtTime],
